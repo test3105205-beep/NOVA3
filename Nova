@@ -1,0 +1,40 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Android-Projektdateien erzeugen
+        working-directory: app
+        run: flutter create --platforms=android --org de.nova --project-name nova_app .
+
+      - name: Abhängigkeiten laden
+        working-directory: app
+        run: flutter pub get
+
+      - name: APK bauen
+        working-directory: app
+        run: flutter build apk --debug
+
+      - name: APK hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-apk
+          path: app/build/app/outputs/flutter-apk/app-debug.apk
