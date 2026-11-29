@@ -608,3 +608,144 @@ class SettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               const Text('Persönlichkeit',
+                  style: TextStyle(fontSize: 18, color: kAccent)),
+              const SizedBox(height: 12),
+              TextFormField(
+                initialValue: p['name'] as String,
+                decoration: const InputDecoration(
+                    labelText: 'Name der KI', border: OutlineInputBorder()),
+                onChanged: (v) {
+                  p['name'] = v.trim().isEmpty ? 'Nova' : v.trim();
+                  store.savePersona();
+                },
+              ),
+              slider('Verspieltheit', 'playful'),
+              slider('Sarkasmus', 'sarcasm'),
+              slider('Dramatik', 'drama'),
+              slider('Neckerei', 'teasing'),
+              const SizedBox(height: 8),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Icon(Icons.lock, size: 18),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Feste Sicherheitsregel: Die Rolle bleibt Fiktion. '
+                          'Keine Manipulation, Drohungen, Kontrolle oder '
+                          'Isolation von anderen Menschen.',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text('Stimme',
+                  style: TextStyle(fontSize: 18, color: kAccent)),
+              const SizedBox(height: 8),
+              DropdownButton<String>(
+                value: voice,
+                isExpanded: true,
+                items: kVoices
+                    .map((v) => DropdownMenuItem(value: v, child: Text(v)))
+                    .toList(),
+                onChanged: (v) {
+                  if (v == null) return;
+                  p['voice'] = v;
+                  store.savePersona();
+                },
+              ),
+              const Text(
+                'Die echte Stimme folgt in Phase 5.',
+                style: TextStyle(color: Colors.white54),
+              ),
+              const SizedBox(height: 24),
+              const Text('Über dich',
+                  style: TextStyle(fontSize: 18, color: kAccent)),
+              const SizedBox(height: 12),
+              TextFormField(
+                initialValue: store.settings['userName'] as String,
+                decoration: const InputDecoration(
+                    labelText: 'Dein Name', border: OutlineInputBorder()),
+                onChanged: (v) {
+                  store.settings['userName'] = v.trim();
+                  store.saveSettings();
+                },
+              ),
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Chat-Verlauf löschen'),
+                onPressed: () async {
+                  if (await confirm(context, 'Chat-Verlauf löschen?')) {
+                    store.clearChat();
+                  }
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+// ---------------------------------------------------------------
+// Animierter KI-Kern
+// ---------------------------------------------------------------
+class CorePainter extends CustomPainter {
+  CorePainter(this.t, this.state);
+  final double t;
+  final NovaState state;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final amp = switch (state) {
+      NovaState.idle => 0.04,
+      NovaState.listening => 0.10,
+      NovaState.speaking => 0.16,
+    };
+    final pulse = 1 + amp * math.sin(t * 2 * math.pi * 2);
+    final r = size.width * 0.28 * pulse;
+
+    canvas.drawCircle(
+      c,
+      r * 1.7,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          kAccent.withValues(alpha: 0.35),
+          Colors.transparent,
+        ]).createShader(Rect.fromCircle(center: c, radius: r * 1.7)),
+    );
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0xFFFF7ACB), Color(0xFF6B3BFF)],
+        ).createShader(Rect.fromCircle(center: c, radius: r)),
+    );
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = kAccent.withValues(alpha: 0.7);
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(t * 2 * math.pi);
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset.zero, radius: r * 1.4),
+      0,
+      math.pi * 1.4,
+      false,
+      ring,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(CorePainter old) => true;
+}
