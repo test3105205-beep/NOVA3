@@ -13,3 +13,4 @@ dependencies:
 
 flutter:
   uses-material-design: true
+  http: ^1.2.0
