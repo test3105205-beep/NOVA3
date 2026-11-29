@@ -271,6 +271,32 @@ class _NovaScreenState extends State<NovaScreen>
 
   void _stop() => setState(() => _state = NovaState.idle);
 
+    Future<void> _sendBrain() async {
+    final text = _input.text.trim();
+    if (text.isEmpty) return;
+    _input.clear();
+    store.addChat('user', text);
+
+    if (text.toLowerCase().startsWith('merk dir ')) {
+      final m = text.substring(9).trim();
+      store.addMemory(m);
+      store.addTask('Erinnerung gespeichert: $m');
+    }
+
+    setState(() => _state = NovaState.speaking);
+    final reply = await askNova(
+      url: (store.settings['serverUrl'] as String?) ?? '',
+      token: (store.settings['token'] as String?) ?? '',
+      chat: store.chat,
+      persona: store.persona,
+      memories: store.memories,
+      userName: (store.settings['userName'] as String?) ?? '',
+    );
+    if (!mounted) return;
+    store.addChat('nova', reply);
+    setState(() => _state = NovaState.idle);
+    }
+
   void _send() {
     final text = _input.text.trim();
     if (text.isEmpty) return;
