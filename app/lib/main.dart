@@ -607,4 +607,4 @@ class SettingsScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const Text('
+              const Text('Persönlichkeit',
